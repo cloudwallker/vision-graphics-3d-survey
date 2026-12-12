@@ -63,3 +63,11 @@ python export_ris.py P004 P010 --output reading.ris
 ```sh
 python export_ris.py --index-year 2026 --min-evidence abstract --domain "视觉、图形与三维场景" --output filtered.ris
 ```
+
+## 导出 BibTeX
+
+输出到 `.bib` 文件即可沿用条目编号、筛选条件和顺序。UTF-8 条目保留标题大小写、领域关键词和来源链接，标准 DOI 链接和数字编号的 arXiv 摘要页还会提取标识符。引用键仅在本目录内唯一。索引年份只写入备注，正式引用前请从来源核实作者和发表日期。
+
+```sh
+python export_ris.py --output reading.bib --min-evidence fulltext
+```
