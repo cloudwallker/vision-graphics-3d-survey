@@ -101,5 +101,25 @@ class RisExportTests(unittest.TestCase):
             self.assertNotIn(b"Traceback", result.stderr)
 
 
+    def test_title_search_intersection_and_protected_destination(self):
+        catalog = json.loads((ROOT / "bibliography.json").read_text(encoding="utf-8"))
+        paper = catalog[0]
+        words = paper["title"].casefold().split()
+        first, last = words[0], words[-1]
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "hits.bib"
+            cmd = [sys.executable, str(ROOT / "export_ris.py"), "--output", str(target)]
+            ordered = list(reversed(catalog))
+            subprocess.run([*cmd, "--title", " " + first.upper(), "--title", last,
+                            *[row["paper_id"] for row in ordered]], check=True)
+            expected = [r["paper_id"] for r in ordered
+                        if first in r["title"].casefold() and last in r["title"].casefold()]
+            saved = target.read_text(encoding="utf-8")
+            self.assertEqual([s[6:-1] for s in saved.splitlines() if s.startswith("@misc{")], expected)
+            for term in ("   ", "missing-term-000000"):
+                err = subprocess.run([*cmd, "--title", term], capture_output=True)
+                self.assertEqual(err.returncode, 2)
+                self.assertEqual(target.read_text(encoding="utf-8"), saved)
+
 if __name__ == "__main__":
     unittest.main()

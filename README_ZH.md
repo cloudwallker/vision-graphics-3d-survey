@@ -71,3 +71,11 @@ python export_ris.py --index-year 2026 --min-evidence abstract --domain "视觉�
 ```sh
 python export_ris.py --output reading.bib --min-evidence fulltext
 ```
+
+## 按标题查找论文
+
+```sh
+python export_ris.py --title "Mode" --output shortlist.bib
+```
+
+多次指定 `--title` 时，标题必须包含全部关键词。匹配忽略大小写和关键词首尾空格，可叠加编号、年份、领域或证据等级筛选。RIS 和 BibTeX 均可用。关键词为空或没有命中时保留原文件。

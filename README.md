@@ -73,3 +73,11 @@ Choose a `.bib` destination to reuse the same IDs, filters and ordering. UTF-8 e
 ```sh
 python export_ris.py --output reading.bib --min-evidence fulltext
 ```
+
+## Find papers by title
+
+```sh
+python export_ris.py --title "Mode" --output shortlist.bib
+```
+
+Repeat `--title` to require every substring. Matching ignores case and trims the search terms. Combine it with IDs, year, domain or evidence filters for either format. Blank terms and empty selections leave the destination untouched.

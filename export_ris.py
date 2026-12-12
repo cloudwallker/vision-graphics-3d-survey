@@ -34,8 +34,17 @@ TEX_ESCAPES = {
 }
 
 
+TEX_SPECIAL = re.compile("[" + re.escape("".join(TEX_ESCAPES)) + "]")
+
+
 def tex_text(value):
-    return "".join(TEX_ESCAPES.get(ch, ch) for ch in " ".join(value.splitlines()))
+    line = " ".join(value.splitlines())
+    return TEX_SPECIAL.sub(lambda match: TEX_ESCAPES[match[0]], line)
+
+
+def title_match(title, terms):
+    folded = title.casefold()
+    return all(term in folded for term in terms)
 
 
 def format_bibtex(paper):
@@ -64,7 +73,12 @@ def main():
     parser.add_argument("--index-year", type=int, action="append", help="catalog year (repeat for multiple years)")
     parser.add_argument("--domain", help="exact primary or related domain label from bibliography.json")
     parser.add_argument("--min-evidence", choices=EVIDENCE, default="title", help="minimum evidence level")
+    parser.add_argument("--title", action="append", default=[],
+                        help="case-insensitive title substring, repeat to require all terms")
     args = parser.parse_args()
+    terms = [term.strip().casefold() for term in args.title]
+    if "" in terms:
+        parser.error("--title cannot be blank")
     if args.domain is not None:
         args.domain = args.domain.strip()
         if not args.domain:
@@ -81,7 +95,8 @@ def main():
             parser.error("unknown catalog IDs: " + ", ".join(missing))
         catalog = [by_id[key] for key in keys]
     catalog = [paper for paper in catalog
-               if matches(paper, args.index_year, args.domain, args.min_evidence)]
+               if matches(paper, args.index_year, args.domain, args.min_evidence)
+               and (not terms or title_match(paper["title"], terms))]
     if not catalog:
         parser.error("no papers match the selected filters")
     references = "\n".join(formatter(paper) for paper in catalog)
