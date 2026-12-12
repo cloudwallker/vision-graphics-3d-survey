@@ -59,3 +59,9 @@ Create a UTF-8 RIS file from selected paper IDs in reading order. Omit the IDs t
 ```sh
 python export_ris.py P004 P010 --output reading.ris
 ```
+
+To narrow a reading list, repeat `--index-year` for any of several catalog years. `--domain` matches an exact primary or related label in `bibliography.json`. Evidence increases from `title` through `abstract` to `fulltext`. The filters apply together after ID selection and preserve its order. An empty result leaves the destination untouched.
+
+```sh
+python export_ris.py --index-year 2026 --min-evidence abstract --domain "视觉、图形与三维场景" --output filtered.ris
+```
