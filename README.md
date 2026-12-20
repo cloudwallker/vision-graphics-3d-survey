@@ -81,3 +81,11 @@ python export_ris.py --title "Mode" --output shortlist.bib
 ```
 
 Repeat `--title` to require every substring. Matching ignores case and trims the search terms. Combine it with IDs, year, domain or evidence filters for either format. Blank terms and empty selections leave the destination untouched.
+
+## Build a reading checklist
+
+Use `--chapter 01` for **01-三维重建与场景表示**. Repeat it to include other chapters in Markdown, RIS or BibTeX. The chapter numbers match the filenames in the paper catalog. A new Markdown file keeps your chosen order and links each checkbox to the paper and its discussion. Choose a fresh filename for each export to keep your annotations.
+
+```sh
+python export_ris.py --chapter 01 --output reading-list.md
+```

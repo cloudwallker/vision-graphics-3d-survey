@@ -79,3 +79,11 @@ python export_ris.py --title "Mode" --output shortlist.bib
 ```
 
 多次指定 `--title` 时，标题必须包含全部关键词。匹配忽略大小写和关键词首尾空格，可叠加编号、年份、领域或证据等级筛选。RIS 和 BibTeX 均可用。关键词为空或没有命中时保留原文件。
+
+## 生成分章阅读清单
+
+用 `--chapter 01` 选择**01-三维重建与场景表示**，重复该参数可合并多章。章节编号取自论文目录中的文件名，适用于 Markdown、RIS 和 BibTeX。清单按所选顺序列出论文，逐条附原文、解读、索引年和证据等级。每次导出 Markdown 请使用新文件名，避免覆盖勾选进度和笔记。
+
+```sh
+python export_ris.py --chapter 01 --output reading-list.md
+```

@@ -9,6 +9,47 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RisExportTests(unittest.TestCase):
+
+    def test_portable_reading_list_and_progress_protection(self):
+        catalog = json.loads((ROOT / "bibliography.json").read_text(encoding="utf-8"))
+        first = catalog[0]
+        topic = Path(first["discussion_path"].split("#")[0]).stem
+        ids = [p["paper_id"] for p in reversed(catalog)]
+        expected = [p for p in reversed(catalog) if topic == Path(p["discussion_path"].split("#")[0]).stem]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "list.md"
+            cmd = [sys.executable, str(ROOT / "export_ris.py"), "--output", str(path)]
+            subprocess.run([*cmd, "--chapter", topic[:2], *ids], cwd=temp, check=True)
+            lines = [s for s in path.read_text(encoding="utf-8").splitlines() if s.startswith("- [ ]")]
+            self.assertEqual([s.split("**")[1] for s in lines], [p["paper_id"] for p in expected])
+            for line, paper in zip(lines, expected):
+                self.assertIn("#" + paper["discussion_path"].split("#")[1] + ">", line)
+                self.assertIn(paper["evidence_level"], line)
+            path.write_text("- [x] notes", encoding="utf-8")
+            self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
+            self.assertEqual(path.read_text(encoding="utf-8"), "- [x] notes")
+            for suffix in ("ris", "bib"):
+                path = path.with_suffix("." + suffix)
+                call = cmd[:-1] + [str(path), "--chapter", topic]
+                subprocess.run(call, check=True)
+                before = path.read_bytes()
+                self.assertIn(first["paper_id"].encode(), before)
+                self.assertEqual(subprocess.run(call + ["--chapter", "00"], capture_output=True).returncode, 2)
+                self.assertEqual(path.read_bytes(), before)
+
+    def test_discussion_targets_and_title_escaping(self):
+        import runpy
+        checklist = runpy.run_path(str(ROOT / "export_ris.py"))["checklist"]
+        catalog = json.loads((ROOT / "bibliography.json").read_text(encoding="utf-8"))
+        pages = {}
+        for paper in catalog:
+            page, anchor = paper["discussion_path"].split("#")
+            if page not in pages:
+                pages[page] = (ROOT / page).read_text(encoding="utf-8")
+            self.assertIn(f'id="{anchor}"', pages[page])
+        text = checklist([dict(catalog[0], title="[draft] <tag>\nsecond line")])
+        self.assertIn(r"\[draft\] &lt;tag&gt; second line", text)
+
     def test_full_catalog_and_ordered_subset(self):
         catalog = json.loads((ROOT / "bibliography.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as temp:
